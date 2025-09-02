@@ -1,0 +1,31 @@
+package com.example.rabbitmq_demo.publisher;
+
+import com.example.rabbitmq_demo.dto.User;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+@Service
+public class RabbitMQJsonProducer {
+
+    @Value("${booking.exchange.name}")
+    private String exchange;
+
+    @Value("${booking.routing.json.key}")
+    private String jsonRoutingKey;
+
+    private static final Logger LOGGER= LoggerFactory.getLogger(RabbitMQJsonProducer.class);
+
+    private RabbitTemplate rabbitTemplate;
+
+    public RabbitMQJsonProducer(RabbitTemplate rabbitTemplate){
+        this.rabbitTemplate=rabbitTemplate;
+    }
+
+    public void sendJsonMessage(User user){
+        LOGGER.info(String.format("Json Message sent to RabbitMQ Queue -> %s",user.toString()));
+        rabbitTemplate.convertAndSend(exchange,jsonRoutingKey,user);
+    }
+}
